@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber SaaS School Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+    min-height:100vh;
+}
+.glass{
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,0.1);
+}
+.glow{box-shadow:0 0 20px rgba(168,85,247,0.7);}
+.fade{animation:fade 0.5s ease;}
+@keyframes fade{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+}
+.hidden-page{display:none;}
+.modal-bg{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+</style>
+</head>
+
+<body class="text-white">
+
+<!-- HOME -->
+<div id="homePage" class="p-10 fade">
+<nav class="flex justify-between mb-20">
+<h1 class="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+🚀 SMA Cyber Bintang
+</h1>
+<div>
+<button onclick="showPage('registerPage')" class="px-4 py-2 border border-purple-400 rounded mr-2 hover:bg-purple-600 transition">Daftar</button>
+<button onclick="showPage('loginPage')" class="px-4 py-2 bg-purple-600 rounded glow">Login</button>
+</div>
+</nav>
+
+<div class="text-center mt-20">
+<h2 class="text-5xl font-bold mb-6">Startup School Dashboard</h2>
+<p class="text-gray-300">Modern • Secure • Futuristic</p>
+</div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="hidden-page p-10 fade">
+<button onclick="showPage('homePage')" class="mb-6 text-purple-300">← Kembali</button>
+<div class="glass max-w-md mx-auto p-8 rounded-2xl">
+<h2 class="text-2xl font-bold mb-6">Register</h2>
+<form onsubmit="register(event)">
+<input id="rName" placeholder="Nama" class="w-full p-3 mb-3 bg-black/30 rounded">
+<input id="rEmail" type="email" placeholder="Email" class="w-full p-3 mb-3 bg-black/30 rounded">
+<input id="rPass" type="password" placeholder="Password" class="w-full p-3 mb-4 bg-black/30 rounded">
+<button class="w-full bg-purple-600 p-3 rounded glow">Daftar</button>
+</form>
+</div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="hidden-page p-10 fade">
+<button onclick="showPage('homePage')" class="mb-6 text-purple-300">← Kembali</button>
+<div class="glass max-w-md mx-auto p-8 rounded-2xl">
+<h2 class="text-2xl font-bold mb-6">Login</h2>
+<form onsubmit="login(event)">
+<input id="lEmail" type="email" placeholder="Email" class="w-full p-3 mb-3 bg-black/30 rounded">
+<input id="lPass" type="password" placeholder="Password" class="w-full p-3 mb-4 bg-black/30 rounded">
+<button class="w-full bg-purple-600 p-3 rounded glow">Login</button>
+</form>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden-page p-10 fade">
+
+<div class="flex justify-between mb-10">
+<h2 class="text-3xl font-bold">Dashboard</h2>
+<div>
+<span id="userInfo" class="mr-4"></span>
+<button onclick="logout()" class="px-4 py-2 bg-red-500 rounded">Logout</button>
+</div>
+</div>
+
+<!-- STATS -->
+<div class="grid grid-cols-3 gap-6 mb-10">
+<div class="glass p-6 rounded-xl text-center">
+<h3>Total Produk</h3>
+<p id="totalP" class="text-3xl text-purple-400 font-bold">0</p>
+</div>
+<div class="glass p-6 rounded-xl text-center">
+<h3>Total Nilai</h3>
+<p id="totalV" class="text-3xl text-pink-400 font-bold">Rp 0</p>
+</div>
+<div class="glass p-6 rounded-xl">
+<canvas id="chart"></canvas>
+</div>
+</div>
+
+<div class="flex justify-between mb-6">
+<input oninput="search(this.value)" placeholder="Cari produk..." class="p-2 w-1/3 bg-black/40 rounded">
+<button onclick="openModal()" class="bg-purple-600 px-4 py-2 rounded glow">+ Produk</button>
+</div>
+
+<table class="w-full glass rounded-xl overflow-hidden">
+<thead class="bg-black/40">
+<tr>
+<th class="p-3">Nama</th>
+<th>Kategori</th>
+<th>Harga</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="hidden modal-bg">
+<div class="glass p-8 rounded-xl w-96">
+<h2 class="text-xl mb-4">Tambah Produk</h2>
+<input id="pName" placeholder="Nama Produk" class="w-full p-2 mb-3 bg-black/40 rounded">
+<input id="pCat" placeholder="Kategori" class="w-full p-2 mb-3 bg-black/40 rounded">
+<input id="pPrice" type="number" placeholder="Harga" class="w-full p-2 mb-4 bg-black/40 rounded">
+<div class="flex justify-between">
+<button onclick="saveProduct()" class="bg-purple-600 px-4 py-2 rounded glow">Simpan</button>
+<button onclick="closeModal()" class="bg-gray-600 px-4 py-2 rounded">Batal</button>
+</div>
+</div>
+</div>
+
+<script>
+let users=JSON.parse(localStorage.getItem("users"))||[];
+let products=JSON.parse(localStorage.getItem("products"))||[];
+let currentUser=JSON.parse(localStorage.getItem("session"))||null;
+let chart=null;
+
+if(currentUser){
+showPage("dashboard");
+userInfo.textContent=currentUser.email;
+render();
+}
+
+function showPage(id){
+document.querySelectorAll("body > div").forEach(d=>d.classList.add("hidden-page"));
+document.getElementById(id).classList.remove("hidden-page");
+}
+
+function register(e){
+e.preventDefault();
+if(users.find(u=>u.email===rEmail.value)){alert("Email sudah ada");return;}
+users.push({id:Date.now(),name:rName.value,email:rEmail.value,password:rPass.value});
+localStorage.setItem("users",JSON.stringify(users));
+alert("Register berhasil!");
+showPage("loginPage");
+}
+
+function login(e){
+e.preventDefault();
+let user=users.find(u=>u.email===lEmail.value&&u.password===lPass.value);
+if(!user){alert("Login gagal");return;}
+currentUser=user;
+localStorage.setItem("session",JSON.stringify(user));
+userInfo.textContent=user.email;
+showPage("dashboard");
+render();
+}
+
+function logout(){
+localStorage.removeItem("session");
+currentUser=null;
+showPage("homePage");
+}
+
+function openModal(){modal.classList.remove("hidden");}
+function closeModal(){modal.classList.add("hidden");}
+
+function saveProduct(){
+if(!pName.value||!pPrice.value)return;
+products.push({
+id:Date.now(),
+userId:currentUser.id,
+nama:pName.value,
+kategori:pCat.value,
+harga:parseInt(pPrice.value)
+});
+localStorage.setItem("products",JSON.stringify(products));
+closeModal();
+render();
+}
+
+function render(){
+let list=products.filter(p=>p.userId===currentUser.id);
+tableBody.innerHTML="";
+let total=0;
+let labels=[];
+let data=[];
+
+list.forEach(p=>{
+total+=p.harga;
+labels.push(p.nama);
+data.push(p.harga);
+tableBody.innerHTML+=`
+<tr class="border-t border-white/10">
+<td class="p-3">${p.nama}</td>
+<td>${p.kategori||"-"}</td>
+<td>Rp ${p.harga.toLocaleString("id-ID")}</td>
+<td><button onclick="del(${p.id})" class="text-red-400">Hapus</button></td>
+</tr>`;
+});
+
+totalP.textContent=list.length;
+totalV.textContent="Rp "+total.toLocaleString("id-ID");
+
+if(chart) chart.destroy();
+chart=new Chart(document.getElementById("chart"),{
+type:"bar",
+data:{labels:labels,datasets:[{label:"Harga",data:data}]},
+options:{plugins:{legend:{display:false}}}
+});
+}
+
+function del(id){
+products=products.filter(p=>p.id!==id);
+localStorage.setItem("products",JSON.stringify(products));
+render();
+}
+
+function search(k){
+let list=products.filter(p=>p.userId===currentUser.id&&p.nama.toLowerCase().includes(k.toLowerCase()));
+tableBody.innerHTML="";
+list.forEach(p=>{
+tableBody.innerHTML+=`
+<tr class="border-t border-white/10">
+<td class="p-3">${p.nama}</td>
+<td>${p.kategori||"-"}</td>
+<td>Rp ${p.harga.toLocaleString("id-ID")}</td>
+<td><button onclick="del(${p.id})" class="text-red-400">Hapus</button></td>
+</tr>`;
+});
+}
+</script>
+
+</body>
+</html>
